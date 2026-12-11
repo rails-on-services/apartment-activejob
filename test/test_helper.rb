@@ -74,12 +74,10 @@ class WidgetJob < ActiveJob::Base
   end
 end
 
-# Rails 7.2 and later can hold a job until the transaction around it commits.
+# Held until the transaction around it commits. Only the ros-apartment v4 rows
+# (Rails 8.1) run the tests that use it.
 class AfterCommitWidgetJob < WidgetJob
-  if respond_to?(:enqueue_after_transaction_commit=)
-    # Rails 8.0 deprecated 7.2's :always in favour of true.
-    self.enqueue_after_transaction_commit = ActiveJob.gem_version >= Gem::Version.new('8.0') ? true : :always
-  end
+  self.enqueue_after_transaction_commit = true if APARTMENT_V4
 end
 
 class KeywordJob < ActiveJob::Base

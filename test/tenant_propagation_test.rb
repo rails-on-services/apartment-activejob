@@ -46,7 +46,6 @@ class TenantPropagationTest < ActiveSupport::TestCase
   # Rails enqueues the job when the transaction commits, after the block that
   # switched into the tenant has exited.
   test 'a job enqueued inside a transaction runs in the tenant it was enqueued from' do
-    skip 'Rails 7.1 enqueues jobs immediately' if ActiveJob.gem_version < Gem::Version.new('7.2')
     skip V3_SQLITE_TRANSACTION unless APARTMENT_V4
 
     ActiveRecord::Base.transaction do
@@ -62,7 +61,6 @@ class TenantPropagationTest < ActiveSupport::TestCase
   # perform_all_later never calls the job's enqueue, so the tenant has to be
   # captured when the job is created.
   test 'jobs enqueued together inside a transaction run in the tenant they were created in' do
-    skip 'Rails defers perform_all_later from 8.1' if ActiveJob.gem_version < Gem::Version.new('8.1')
     skip V3_SQLITE_TRANSACTION unless APARTMENT_V4
 
     ActiveRecord::Base.transaction do
