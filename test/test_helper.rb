@@ -9,7 +9,7 @@ require 'rails'
 require 'active_record/railtie'
 require 'active_job/railtie'
 require 'apartment'
-require 'apartment-activejob'
+require 'ros-apartment-activejob'
 
 APARTMENT_V4 = Gem.loaded_specs['ros-apartment'].version >= Gem::Version.new('4.0.0.a')
 TENANT = 'acme'
