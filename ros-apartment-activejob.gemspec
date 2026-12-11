@@ -16,9 +16,10 @@ Gem::Specification.new do |spec|
   spec.files         = Dir["lib/**/*.rb", "README.md", "LICENSE"]
   spec.require_paths = ["lib"]
 
-  # The lower bounds are the oldest versions CI runs. ros-apartment is capped
-  # below the next major because v4 moved the current tenant into
-  # CurrentAttributes, which silently broke the switch this gem relied on.
+  # CI runs the oldest supported pair: Rails 7.1 with ros-apartment 3.0.4.
+  # ros-apartment is capped below the next major because v4 moved the current
+  # tenant into CurrentAttributes, which silently broke the switch this gem
+  # relied on.
   spec.add_dependency "activejob", ">= 7.1"
   spec.add_dependency "ros-apartment", ">= 3.0", "< 5"
 end
