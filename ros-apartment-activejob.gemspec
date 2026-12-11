@@ -8,8 +8,8 @@ Gem::Specification.new do |spec|
   spec.version       = Apartment::ActiveJob::VERSION
   spec.authors       = ["Zulfiqar Ali"]
   spec.email         = ["zulfiqar@influitive.com"]
-  spec.summary       = %q{ActiveJob support for Apartment}
-  spec.description   = %q{Enable ActiveJob to work with Apartment multi-tenancy}
+  spec.summary       = %q{ActiveJob support for Apartment, to be deprecated by ros-apartment v4}
+  spec.description   = %q{Enable ActiveJob to work with Apartment multi-tenancy. This gem will soon be deprecated: ros-apartment v4 is planned to handle ActiveJob tenants itself.}
   spec.homepage      = "https://github.com/rails-on-services/apartment-activejob"
   spec.license       = "MIT"
 

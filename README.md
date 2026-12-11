@@ -2,7 +2,7 @@
 
 ActiveJob support for [Apartment](https://github.com/rails-on-services/apartment): a job performs in the tenant that was current when it was created (for `perform_later`, the tenant it was called in).
 
-**Planned deprecation:** ros-apartment v4 is planned to handle ActiveJob tenants itself. This gem will be deprecated when that ships; no date is set.
+**Deprecation:** this gem will soon be deprecated. ros-apartment v4 is planned to handle ActiveJob tenants itself, and this gem will be retired as part of that upgrade.
 
 ## Installation
 
