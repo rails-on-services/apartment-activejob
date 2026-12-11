@@ -1,13 +1,13 @@
 # Apartment::Activejob
 
-ActiveJob support for Apartment
+ActiveJob support for [Apartment](https://github.com/rails-on-services/apartment): a job performs in the tenant it was enqueued in.
 
 ## Installation
 
 Add this line to your application's Gemfile:
 
 ```ruby
-gem 'apartment-activejob'
+gem 'ros-apartment-activejob'
 ```
 
 And then execute:
@@ -16,7 +16,9 @@ And then execute:
 
 Or install it yourself as:
 
-    $ gem install apartment-activejob
+    $ gem install ros-apartment-activejob
+
+It needs Rails 7.1 or newer and ros-apartment 3 or 4.
 
 ## Usage
 
@@ -30,10 +32,15 @@ end
 
 You will need to restart your rails server for this to take effect.
 
+- Enqueuing a job saves the current tenant with it.
+- Performing the job from the queue switches to that tenant before the job's arguments are loaded, so a record passed as an argument loads from that tenant.
+- Calling a job directly with `MyJob.perform_now(...)` runs it in the caller's tenant.
+
 ## Contributing
 
-1. Fork it ( https://github.com/[my-github-username]/apartment-activejob/fork )
-2. Create your feature branch (`git checkout -b my-new-feature`)
-3. Commit your changes (`git commit -am 'Add some feature'`)
-4. Push to the branch (`git push origin my-new-feature`)
-5. Create a new Pull Request
+Issues and pull requests are welcome at https://github.com/rails-on-services/apartment-activejob.
+
+Run the tests with `bundle exec rake test`. They run against Rails 8.1 and ros-apartment 4 by default; set `RAILS_VERSION` and `APARTMENT_VERSION` to test another pair, as the CI workflow does:
+
+    $ RAILS_VERSION=8.0 APARTMENT_VERSION='~> 3.4' bundle update
+    $ RAILS_VERSION=8.0 APARTMENT_VERSION='~> 3.4' bundle exec rake test
