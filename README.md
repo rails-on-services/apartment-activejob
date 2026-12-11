@@ -2,6 +2,8 @@
 
 ActiveJob support for [Apartment](https://github.com/rails-on-services/apartment): a job performs in the tenant it was enqueued in.
 
+**Planned deprecation:** ros-apartment v4 is planned to handle ActiveJob tenants itself. This gem will be deprecated when that ships; no date is set.
+
 ## Installation
 
 Add this line to your application's Gemfile:
