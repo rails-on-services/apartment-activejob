@@ -1,6 +1,6 @@
 # Apartment::Activejob
 
-ActiveJob support for [Apartment](https://github.com/rails-on-services/apartment): a job performs in the tenant it was enqueued in.
+ActiveJob support for [Apartment](https://github.com/rails-on-services/apartment): a job performs in the tenant that was current when it was created (for `perform_later`, the tenant it was called in).
 
 **Planned deprecation:** ros-apartment v4 is planned to handle ActiveJob tenants itself. This gem will be deprecated when that ships; no date is set.
 
@@ -34,7 +34,7 @@ end
 
 You will need to restart your rails server for this to take effect.
 
-- Enqueuing a job saves the current tenant with it.
+- Creating a job records the current tenant, and the job carries it when enqueued, even when Rails holds the job until a transaction commits.
 - Performing the job from the queue switches to that tenant before the job's arguments are loaded, so a record passed as an argument loads from that tenant.
 - Calling a job directly with `MyJob.perform_now(...)` runs it in the caller's tenant.
 
