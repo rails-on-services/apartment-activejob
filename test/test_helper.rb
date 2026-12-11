@@ -73,3 +73,19 @@ class WidgetJob < ActiveJob::Base
     self.class.seen = { tenant: Apartment::Tenant.current, widget: widget.name }
   end
 end
+
+class FlakyJob < ActiveJob::Base
+  retry_on RuntimeError, wait: 0, attempts: 2
+  class_attribute :tenants, default: []
+
+  def perform
+    self.class.tenants += [Apartment::Tenant.current]
+    raise 'first attempt fails' if executions == 1
+  end
+end
+
+class FailingJob < ActiveJob::Base
+  def perform
+    raise 'job failed'
+  end
+end
