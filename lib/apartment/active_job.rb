@@ -11,7 +11,14 @@ module Apartment
       # Rails wraps execute in a fresh executor that clears them on exit, so
       # code that performed a job inline would lose its own tenant afterwards;
       # this switch's ensure restores it.
+      #
+      # ros-apartment v3 keeps the tenant on the database connection instead,
+      # and the same executor returns that connection to the pool on exit.
+      # Switching here would hand the pool a connection still on the job's
+      # tenant, so on v3 only perform_now switches, inside the executor.
       def execute(job_data)
+        return super unless defined?(Apartment::Current)
+
         Apartment::Tenant.switch(job_data['tenant']) { super }
       end
     end
