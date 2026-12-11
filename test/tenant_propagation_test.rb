@@ -3,8 +3,13 @@ require 'test_helper'
 class TenantPropagationTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
+  V3_SQLITE_TRANSACTION = 'ros-apartment v3 switches SQLite databases by reconnecting, ' \
+                          'which leaves the transaction on the old connection'
+
   setup do
     WidgetJob.seen = nil
+    AfterCommitWidgetJob.seen = nil
+    KeywordJob.seen = nil
     FlakyJob.tenants = []
   end
 
@@ -21,6 +26,60 @@ class TenantPropagationTest < ActiveSupport::TestCase
   # Flushing deserializes the job and calls perform_now, without execute.
   test 'a job performed after it was enqueued runs in, and loads its arguments from, the enqueuing tenant' do
     Apartment::Tenant.switch(TENANT) { WidgetJob.perform_later(Widget.find(1)) }
+
+    perform_enqueued_jobs
+
+    assert_equal({ tenant: TENANT, widget: 'acme widget' }, WidgetJob.seen)
+  end
+
+  # Sidekiq and Solid Queue run each job inside the application's executor, so
+  # Rails' wrap around execute does not start a fresh one.
+  test 'a job performed inside the application executor runs in, and loads its arguments from, the enqueuing tenant' do
+    Apartment::Tenant.switch(TENANT) { WidgetJob.perform_later(Widget.find(1)) }
+    job_data = enqueued_jobs.pop
+
+    Rails.application.executor.wrap { ActiveJob::Base.execute(job_data) }
+
+    assert_equal({ tenant: TENANT, widget: 'acme widget' }, WidgetJob.seen)
+  end
+
+  # Rails enqueues the job when the transaction commits, after the block that
+  # switched into the tenant has exited.
+  test 'a job enqueued inside a transaction runs in the tenant it was enqueued from' do
+    skip 'Rails 7.1 enqueues jobs immediately' if ActiveJob.gem_version < Gem::Version.new('7.2')
+    skip V3_SQLITE_TRANSACTION unless APARTMENT_V4
+
+    ActiveRecord::Base.transaction do
+      Apartment::Tenant.switch(TENANT) { AfterCommitWidgetJob.perform_later(Widget.find(1)) }
+
+      assert_no_enqueued_jobs
+    end
+    perform_enqueued_jobs
+
+    assert_equal({ tenant: TENANT, widget: 'acme widget' }, AfterCommitWidgetJob.seen)
+  end
+
+  # perform_all_later never calls the job's enqueue, so the tenant has to be
+  # captured when the job is created.
+  test 'jobs enqueued together inside a transaction run in the tenant they were created in' do
+    skip 'Rails defers perform_all_later from 8.1' if ActiveJob.gem_version < Gem::Version.new('8.1')
+    skip V3_SQLITE_TRANSACTION unless APARTMENT_V4
+
+    ActiveRecord::Base.transaction do
+      Apartment::Tenant.switch(TENANT) { ActiveJob.perform_all_later(AfterCommitWidgetJob.new(Widget.find(1))) }
+
+      assert_no_enqueued_jobs
+    end
+    perform_enqueued_jobs
+
+    assert_equal({ tenant: TENANT, widget: 'acme widget' }, AfterCommitWidgetJob.seen)
+  end
+
+  # As a dashboard's retry button does: rebuild the job from its payload and
+  # enqueue it again.
+  test 'a job enqueued again from outside its tenant keeps its tenant' do
+    Apartment::Tenant.switch(TENANT) { WidgetJob.perform_later(Widget.find(1)) }
+    ActiveJob::Base.deserialize(enqueued_jobs.pop).enqueue
 
     perform_enqueued_jobs
 
@@ -71,6 +130,14 @@ class TenantPropagationTest < ActiveSupport::TestCase
     Apartment::Tenant.switch(TENANT) { WidgetJob.perform_now(Widget.find(1)) }
 
     assert_equal({ tenant: TENANT, widget: 'acme widget' }, WidgetJob.seen)
+  end
+
+  test 'a job keeps its keyword arguments' do
+    Apartment::Tenant.switch(TENANT) { KeywordJob.perform_later(name: 'acme') }
+
+    perform_enqueued_jobs
+
+    assert_equal 'acme', KeywordJob.seen
   end
 
   private

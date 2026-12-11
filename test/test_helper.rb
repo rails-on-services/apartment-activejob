@@ -74,6 +74,22 @@ class WidgetJob < ActiveJob::Base
   end
 end
 
+# Rails 7.2 and later can hold a job until the transaction around it commits.
+class AfterCommitWidgetJob < WidgetJob
+  if respond_to?(:enqueue_after_transaction_commit=)
+    # Rails 8.0 deprecated 7.2's :always in favour of true.
+    self.enqueue_after_transaction_commit = ActiveJob.gem_version >= Gem::Version.new('8.0') ? true : :always
+  end
+end
+
+class KeywordJob < ActiveJob::Base
+  class_attribute :seen
+
+  def perform(name:)
+    self.class.seen = name
+  end
+end
+
 class FlakyJob < ActiveJob::Base
   retry_on RuntimeError, wait: 0, attempts: 2
   class_attribute :tenants, default: []
