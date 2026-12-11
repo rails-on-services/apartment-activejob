@@ -1,0 +1,34 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }}, Rails ${{ matrix.rails }}, ros-apartment ${{ matrix.apartment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported pair: ros-apartment 3.0 needs Ruby < 3.4.
+          - { ruby: '3.3', rails: '7.1', apartment: '= 3.0.4' }
+          - { ruby: '3.4', rails: '7.2', apartment: '~> 3.4' }
+          - { ruby: '3.4', rails: '8.0', apartment: '~> 3.4' }
+          - { ruby: '3.4', rails: '8.1', apartment: '~> 3.4' }
+          - { ruby: '3.4', rails: '8.1', apartment: '~> 4.0.0.alpha15' }
+    env:
+      RAILS_VERSION: ${{ matrix.rails }}
+      APARTMENT_VERSION: ${{ matrix.apartment }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake test

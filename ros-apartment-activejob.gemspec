@@ -13,11 +13,12 @@ Gem::Specification.new do |spec|
   spec.homepage      = "https://github.com/rails-on-services/apartment-activejob"
   spec.license       = "MIT"
 
-  spec.files         = `git ls-files -z`.split("\x0")
-  spec.executables   = spec.files.grep(%r{^bin/}) { |f| File.basename(f) }
-  spec.test_files    = spec.files.grep(%r{^(test|spec|features)/})
+  spec.files         = Dir["lib/**/*.rb", "README.md", "LICENSE"]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "ros-apartment"
-  spec.add_dependency "activesupport"
+  # The lower bounds are the oldest versions CI runs. ros-apartment is capped
+  # below the next major because v4 moved the current tenant into
+  # CurrentAttributes, which silently broke the switch this gem relied on.
+  spec.add_dependency "activejob", ">= 7.1"
+  spec.add_dependency "ros-apartment", ">= 3.0", "< 5"
 end
