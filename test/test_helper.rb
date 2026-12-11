@@ -11,7 +11,7 @@ require 'active_job/railtie'
 require 'apartment'
 require 'apartment-activejob'
 
-APARTMENT_V4 = Gem::Version.new(Apartment::VERSION) >= Gem::Version.new('4.0.0.a')
+APARTMENT_V4 = Gem.loaded_specs['ros-apartment'].version >= Gem::Version.new('4.0.0.a')
 TENANT = 'acme'
 DB_DIR = Dir.mktmpdir('apartment-activejob')
 Minitest.after_run { FileUtils.rm_rf(DB_DIR) }
